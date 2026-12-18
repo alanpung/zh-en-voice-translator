@@ -32,6 +32,7 @@ body {
   min-height: 100vh;
   margin: 0;
   color: var(--ink);
+  -webkit-text-size-adjust: 100%;
   background:
     radial-gradient(ellipse at 87% 15%, rgb(228 216 194 / 34%), transparent 29rem),
     var(--paper);
@@ -286,7 +287,7 @@ a:focus-visible {
   outline: 0;
   color: var(--ink);
   background: transparent;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .composer input::placeholder { color: #aab0aa; }
