@@ -1,12 +1,12 @@
-# 译: Chinese-English Voice Translator
+# 译: Multilingual Voice Translator
 
-A lightweight browser app for two-way Chinese-English conversations. English
-messages appear in the upper chat and Chinese messages in the lower chat. Speak
-or type in either panel; each turn is translated into the other panel and read
-aloud in the listener's language. Both panels keep the same conversation order
-while the page is open. Tap a message field to open your phone's keyboard. Use
-the keyboard microphone for voice dictation, then submit to translate and play
-the result.
+A lightweight browser app for multilingual conversations with Chinese. The
+lower chat is always Chinese; use the language menu in the upper chat to choose
+English, Malay, Japanese, Korean, Spanish, French, German, or Russian. Each turn
+is translated into the other language and read aloud. Both panels keep the same
+conversation order while the page is open. Tap a message field to open your
+phone's keyboard. Use the keyboard microphone for voice dictation, then submit
+to translate and play the result.
 
 ## Run it
 
@@ -25,6 +25,8 @@ your device, keyboard language, and dictation settings.
 ## Services and privacy
 
 - Translation requests are sent to the MyMemory translation API.
+- Sichuan dialect is not included because the current translation service does
+  not offer a separate Sichuan dialect option.
 - Voice dictation is provided by your phone's keyboard and its speech service.
 - Spoken output uses the browser's built-in speech synthesis.
 

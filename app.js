@@ -1,6 +1,13 @@
 const LANGUAGES = {
-  english: { name: "English", translation: "en-US" },
-  chinese: { name: "Chinese", translation: "zh-CN" },
+  english: { name: "English", translation: "en", speech: "en-US" },
+  malay: { name: "Malay", translation: "ms", speech: "ms-MY" },
+  japanese: { name: "Japanese", translation: "ja", speech: "ja-JP" },
+  korean: { name: "Korean", translation: "ko", speech: "ko-KR" },
+  spanish: { name: "Spanish", translation: "es", speech: "es-ES" },
+  french: { name: "French", translation: "fr", speech: "fr-FR" },
+  german: { name: "German", translation: "de", speech: "de-DE" },
+  russian: { name: "Russian", translation: "ru", speech: "ru-RU" },
+  chinese: { name: "Chinese", translation: "zh-CN", speech: "zh-CN" },
 };
 
 const conversations = {
@@ -14,6 +21,9 @@ const inputs = {
 const statusMessage = document.querySelector("#status-message");
 const englishPanel = document.querySelector(".english-panel");
 const rotateEnglishButton = document.querySelector("#rotate-english");
+const sourceLanguageSelect = document.querySelector("#source-language");
+const sourceSpeakerLabel = document.querySelector("#source-speaker-label");
+const englishInputLabel = document.querySelector("#english-input-label");
 const pendingRequests = new Set();
 
 function setStatus(message = "") {
@@ -28,11 +38,13 @@ function setEnglishPanelFlipped(isFlipped) {
   rotateEnglishButton.title = action;
 }
 
-function appendTurn(language, text) {
-  const translationLanguage = language === "english" ? "chinese" : "english";
+function appendTurn(sourceSide, sourceLanguage, targetSide, targetLanguage, text) {
   const turn = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    language,
+    sourceSide,
+    sourceLanguage,
+    targetSide,
+    targetLanguage,
     text,
     translation: "",
     pending: true,
@@ -42,26 +54,28 @@ function appendTurn(language, text) {
     panel.querySelector(".empty-state")?.remove();
 
     const message = document.createElement("article");
-    message.className = `message ${panelLanguage === language ? "original-message" : "translated-message"}`;
+    const isSource = panelLanguage === sourceSide;
+    message.className = `message ${isSource ? "original-message" : "translated-message"}`;
     message.dataset.turnId = turn.id;
 
     const meta = document.createElement("div");
     meta.className = "message-meta";
-    meta.textContent = panelLanguage === language ? `${LANGUAGES[language].name} speaker` : "Translation";
+    meta.textContent = isSource ? `${LANGUAGES[sourceLanguage].name} speaker` : "Translation";
 
     const bubble = document.createElement("p");
     bubble.className = "message-bubble";
-    bubble.textContent = panelLanguage === language ? text : "Translating…";
+    bubble.textContent = isSource ? text : "Translating…";
+    bubble.lang = isSource ? LANGUAGES[sourceLanguage].speech : LANGUAGES[targetLanguage].speech;
 
     message.append(meta, bubble);
-    if (panelLanguage !== language) {
+    if (panelLanguage === targetSide) {
       const listen = document.createElement("button");
       listen.className = "message-listen";
       listen.type = "button";
       listen.disabled = true;
-      listen.setAttribute("aria-label", `Listen to ${LANGUAGES[panelLanguage].name} translation`);
+      listen.setAttribute("aria-label", `Listen to ${LANGUAGES[targetLanguage].name} translation`);
       listen.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" /></svg><span>Listen</span>';
-      listen.addEventListener("click", () => speak(turn.translation, panelLanguage));
+      listen.addEventListener("click", () => speak(turn.translation, turn.targetLanguage));
       message.append(listen);
     }
 
@@ -69,20 +83,20 @@ function appendTurn(language, text) {
     panel.scrollTop = panel.scrollHeight;
   }
 
-  const bubble = conversations[translationLanguage].querySelector(`[data-turn-id="${turn.id}"] .message-bubble`);
-  const listen = conversations[translationLanguage].querySelector(`[data-turn-id="${turn.id}"] .message-listen`);
+  const bubble = conversations[targetSide].querySelector(`[data-turn-id="${turn.id}"] .message-bubble`);
+  const listen = conversations[targetSide].querySelector(`[data-turn-id="${turn.id}"] .message-listen`);
   pendingRequests.add(turn.id);
   setStatus("Translating your message…");
 
-  translate(text, language, translationLanguage)
+  translate(text, sourceLanguage, targetLanguage)
     .then((result) => {
       turn.translation = result;
       turn.pending = false;
       bubble.textContent = result;
       listen.disabled = false;
-      conversations[translationLanguage].scrollTop = conversations[translationLanguage].scrollHeight;
+      conversations[targetSide].scrollTop = conversations[targetSide].scrollHeight;
       setStatus("");
-      speak(result, translationLanguage);
+      speak(result, targetLanguage);
     })
     .catch((error) => {
       turn.pending = false;
@@ -127,24 +141,37 @@ function speak(text, language) {
   }
 }
 
-for (const language of Object.keys(LANGUAGES)) {
-  document.querySelector(`#${language}-form`).addEventListener("submit", (event) => {
+sourceLanguageSelect.addEventListener("change", () => {
+  const language = LANGUAGES[sourceLanguageSelect.value];
+  inputs.english.lang = language.speech;
+  inputs.english.placeholder = `Type in ${language.name}...`;
+  englishInputLabel.textContent = `Type a message in ${language.name}`;
+  sourceSpeakerLabel.textContent = `${language.name} speaker · tap the message box to type or dictate`;
+});
+
+sourceLanguageSelect.dispatchEvent(new Event("change"));
+
+for (const side of Object.keys(inputs)) {
+  document.querySelector(`#${side}-form`).addEventListener("submit", (event) => {
     event.preventDefault();
-    const text = inputs[language].value.trim();
+    const text = inputs[side].value.trim();
     if (!text) {
-      inputs[language].focus();
+      inputs[side].focus();
       return;
     }
     if (text.length > 500) {
       setStatus("Messages must be 500 characters or fewer.");
       return;
     }
-    appendTurn(language, text);
-    inputs[language].value = "";
+    const sourceLanguage = side === "chinese" ? "chinese" : sourceLanguageSelect.value;
+    const targetLanguage = side === "chinese" ? sourceLanguageSelect.value : "chinese";
+    const targetSide = side === "chinese" ? "english" : "chinese";
+    appendTurn(side, sourceLanguage, targetSide, targetLanguage, text);
+    inputs[side].value = "";
   });
 
-  inputs[language].addEventListener("input", () => {
-    if (document.activeElement === inputs[language]) setStatus("");
+  inputs[side].addEventListener("input", () => {
+    if (document.activeElement === inputs[side]) setStatus("");
   });
 }
 

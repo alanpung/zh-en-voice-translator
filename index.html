@@ -25,10 +25,19 @@
         <section class="chat-panel english-panel" aria-labelledby="english-heading">
           <header class="panel-heading">
             <div class="panel-language">
-              <span class="language-symbol" aria-hidden="true">EN</span>
               <div>
-                <h2 id="english-heading">English</h2>
-                <p>English speaker · tap the message box to type or dictate</p>
+                <label class="sr-only" for="source-language">Language spoken in the upper chat</label>
+                <select class="source-language-select" id="source-language">
+                  <option value="english">English</option>
+                  <option value="malay">Malay</option>
+                  <option value="japanese">Japanese</option>
+                  <option value="korean">Korean</option>
+                  <option value="spanish">Spanish</option>
+                  <option value="french">French</option>
+                  <option value="german">German</option>
+                  <option value="russian">Russian</option>
+                </select>
+                <p id="source-speaker-label">English speaker · tap the message box to type or dictate</p>
               </div>
             </div>
             <div class="panel-actions">
@@ -43,7 +52,7 @@
             <p class="empty-state">English messages will appear here.</p>
           </div>
           <form class="composer" id="english-form">
-            <label class="sr-only" for="english-input">Type a message in English</label>
+            <label class="sr-only" id="english-input-label" for="english-input">Type a message in English</label>
             <input id="english-input" lang="en-US" maxlength="500" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Type in English..." />
             <button class="send-button" type="submit" aria-label="Translate English message">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14" /></svg>
