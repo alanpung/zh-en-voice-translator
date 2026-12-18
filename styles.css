@@ -108,32 +108,6 @@ a:focus-visible {
   box-shadow: 0 0 0 3px rgb(117 166 140 / 15%);
 }
 
-.intro {
-  padding: 27px 0 21px;
-  text-align: center;
-}
-
-.eyebrow {
-  margin: 0;
-  color: var(--green);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.7px;
-}
-
-.eyebrow span { padding: 0 6px; color: var(--orange); }
-
-h1 {
-  margin: 8px 0 5px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(29px, 5vw, 38px);
-  font-weight: 500;
-  letter-spacing: -1px;
-}
-
-h1 em { color: var(--green); font-weight: 500; }
-.intro-copy { margin: 0; color: #747d77; font-size: 12px; }
-
 .conversation {
   padding: 14px;
   border: 1px solid #e6e2d9;
@@ -377,7 +351,6 @@ h1 em { color: var(--green); font-weight: 500; }
   .app-shell { width: calc(100% - 24px); }
   .topbar { height: 58px; }
   .topbar-note { font-size: 9px; }
-  .intro { padding: 16px 0 13px; }
   .conversation { padding: 9px; border-radius: 13px; }
   .messages { height: clamp(150px, 22vh, 210px); padding: 9px; }
   .panel-heading { min-height: 52px; padding: 7px 10px; }

@@ -140,7 +140,8 @@ function stopRecognition() {
 function startListening(language, button) {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    setStatus("Speech recognition is not available in this browser. You can type your message instead.");
+    inputs[language].focus();
+    setStatus(`Speech recognition is not supported in this browser. Use the microphone on the ${LANGUAGES[language].name} keyboard to dictate.`);
     return;
   }
   if (activeRecognition && activeLanguage === language) return stopRecognition();
