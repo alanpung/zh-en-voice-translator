@@ -4,10 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5f2eb" />
-    <meta
-      name="description"
-      content="A simple voice translator for conversations in Chinese and English."
-    />
+    <meta name="description" content="A two-way Chinese-English voice translator for conversations." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2324574e'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia' font-style='italic' font-size='22' fill='white'%3EL%3C/text%3E%3C/svg%3E" />
     <title>Lingua — Chinese & English Translator</title>
     <link rel="preconnect" href="https://api.mymemory.translated.net" />
@@ -25,103 +22,73 @@
       </header>
 
       <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">CHINESE <span>/</span> ENGLISH</p>
-        <h1 id="page-title">A little closer,<br /><em>word by word.</em></h1>
-        <p class="intro-copy">
-          Speak naturally. Get your translation, then hear it out loud.
-        </p>
+        <p class="eyebrow">CHINESE <span>↔</span> ENGLISH</p>
+        <h1 id="page-title">Talk. <em>Understand.</em></h1>
+        <p class="intro-copy">A shared conversation, in both languages.</p>
       </section>
 
-      <section class="translator" aria-label="Translator">
-        <div class="direction-bar">
-          <div class="language-pair" aria-live="polite">
-            <span class="language-label" id="source-language">中文 <small>CHINESE</small></span>
-            <button class="swap-button" id="swap-button" type="button" aria-label="Swap translation direction" title="Swap languages">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 7h12m0 0-3-3m3 3-3 3M17 17H5m0 0 3 3m-3-3 3-3" />
-              </svg>
+      <section class="conversation" aria-label="Translated conversation">
+        <section class="chat-panel english-panel" aria-labelledby="english-heading">
+          <header class="panel-heading">
+            <div class="panel-language">
+              <span class="language-symbol" aria-hidden="true">EN</span>
+              <div>
+                <h2 id="english-heading">English</h2>
+                <p>English speaker · tap the mic to talk</p>
+              </div>
+            </div>
+            <span class="panel-position">TOP</span>
+          </header>
+          <div class="messages" id="english-messages" role="log" aria-label="English conversation" aria-live="polite" aria-relevant="additions text">
+            <p class="empty-state">English messages will appear here.</p>
+          </div>
+          <form class="composer" id="english-form">
+            <button class="mic-button" id="english-mic" type="button" aria-label="Speak in English">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg>
             </button>
-            <span class="language-label" id="target-language">English <small>ENGLISH</small></span>
-          </div>
-          <span class="direction-hint">Tap the mic or type a phrase</span>
+            <label class="sr-only" for="english-input">Type a message in English</label>
+            <input id="english-input" maxlength="500" autocomplete="off" placeholder="Type in English..." />
+            <button class="send-button" type="submit" aria-label="Translate English message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14" /></svg>
+            </button>
+          </form>
+        </section>
+
+        <div class="conversation-divider" aria-hidden="true">
+          <span></span><span class="divider-label">ONE CONVERSATION</span><span></span>
         </div>
 
-        <div class="translation-grid">
-          <section class="translation-card source-card" aria-labelledby="source-heading">
-            <div class="card-heading">
+        <section class="chat-panel chinese-panel" aria-labelledby="chinese-heading">
+          <header class="panel-heading">
+            <div class="panel-language">
+              <span class="language-symbol chinese-symbol" aria-hidden="true">中文</span>
               <div>
-                <p class="card-kicker">YOU SAY</p>
-                <h2 id="source-heading">中文 <span>Chinese</span></h2>
+                <h2 id="chinese-heading">中文 <span>Chinese</span></h2>
+                <p>Chinese speaker · 点击麦克风说话</p>
               </div>
-              <span class="language-code" id="source-code">ZH</span>
             </div>
-            <label class="sr-only" for="source-text">Enter a phrase to translate</label>
-            <textarea id="source-text" rows="4" maxlength="500" placeholder="Type something to translate..."></textarea>
-            <div class="source-controls">
-              <button class="mic-button" id="mic-button" type="button" aria-label="Speak in Chinese">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="9" y="3" width="6" height="12" rx="3" />
-                  <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" />
-                </svg>
-                <span id="mic-label">Speak</span>
-              </button>
-              <span class="helper-text" id="input-hint">Tap to speak in Chinese</span>
-              <span class="character-count" id="character-count">0 / 500</span>
-            </div>
-          </section>
-
-          <div class="center-connector" aria-hidden="true">
-            <span><svg viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5" /></svg></span>
+            <span class="panel-position">BOTTOM</span>
+          </header>
+          <div class="messages" id="chinese-messages" role="log" aria-label="Chinese conversation" aria-live="polite" aria-relevant="additions text">
+            <p class="empty-state">中文消息会显示在这里。</p>
           </div>
+          <form class="composer" id="chinese-form">
+            <button class="mic-button" id="chinese-mic" type="button" aria-label="Speak in Chinese">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg>
+            </button>
+            <label class="sr-only" for="chinese-input">输入中文消息</label>
+            <input id="chinese-input" maxlength="500" autocomplete="off" placeholder="输入中文..." />
+            <button class="send-button" type="submit" aria-label="Translate Chinese message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14" /></svg>
+            </button>
+          </form>
+        </section>
 
-          <section class="translation-card result-card" aria-labelledby="result-heading">
-            <div class="card-heading">
-              <div>
-                <p class="card-kicker">IT MEANS</p>
-                <h2 id="result-heading">English <span>English</span></h2>
-              </div>
-              <span class="language-code target-code" id="target-code">EN</span>
-            </div>
-            <div class="result-text" id="result-text" aria-live="polite" aria-atomic="true">
-              <span class="placeholder">Your translation will appear here</span>
-            </div>
-            <div class="result-controls">
-              <button class="play-button" id="play-button" type="button" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
-                </svg>
-                <span>Listen</span>
-              </button>
-              <button class="copy-button" id="copy-button" type="button" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="8" y="8" width="12" height="12" rx="2" />
-                  <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
-                </svg>
-                <span>Copy</span>
-              </button>
-              <span class="result-note" id="result-note">Ready when you are</span>
-            </div>
-          </section>
-        </div>
-
-        <div class="translate-row">
-          <p class="privacy-note">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="5" y="10" width="14" height="11" rx="2" />
-              <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" />
-            </svg>
-            Your microphone is only active when you tap Speak
-          </p>
-          <button class="translate-button" id="translate-button" type="button">
-            <span>Translate</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
-          </button>
-        </div>
         <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
       </section>
 
       <footer class="footer">
-        <span>Made for conversations that matter.</span>
+        <span>Your messages stay here while this page is open.</span>
         <span>Translation powered by MyMemory</span>
       </footer>
     </main>

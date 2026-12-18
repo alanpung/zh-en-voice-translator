@@ -1,7 +1,10 @@
 # Lingua: Chinese-English Voice Translator
 
-A lightweight browser app for two-way Chinese-English conversations. Speak or
-type in either language, see the translation, and hear it spoken aloud.
+A lightweight browser app for two-way Chinese-English conversations. English
+messages appear in the upper chat and Chinese messages in the lower chat. Speak
+or type in either panel; each turn is translated into the other panel and read
+aloud in the listener's language. Both panels keep the same conversation order
+while the page is open.
 
 ## Run it
 
@@ -24,6 +27,6 @@ depends on the browser; typing remains available if it is not supported.
   speech service. The app only starts recognition after you tap **Speak**.
 - Spoken output uses the browser's built-in speech synthesis.
 
-The app does not store conversation history. Avoid entering sensitive or
-confidential information; translation and speech recognition are handled by
-third-party services and their policies apply.
+The app does not save conversation history after the page is closed. Avoid
+entering sensitive or confidential information; translation and speech
+recognition are handled by third-party services and their policies apply.
