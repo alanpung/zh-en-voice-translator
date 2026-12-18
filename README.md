@@ -1,4 +1,4 @@
-# Lingua: Chinese-English Voice Translator
+# 译: Chinese-English Voice Translator
 
 A lightweight browser app for two-way Chinese-English conversations. English
 messages appear in the upper chat and Chinese messages in the lower chat. Speak

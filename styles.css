@@ -77,19 +77,20 @@ a:focus-visible {
 }
 
 .brand-mark {
-  width: 29px;
-  height: 29px;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  color: var(--white);
-  background: var(--green);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 19px;
-  font-style: italic;
+  width: 40px;
+  height: 40px;
+  display: block;
+  border: 1px solid rgb(32 43 42 / 7%);
+  border-radius: 11px;
+  object-fit: cover;
 }
 
-.brand-period { color: var(--orange); }
+.brand-name {
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
 
 .topbar-note {
   display: flex;
