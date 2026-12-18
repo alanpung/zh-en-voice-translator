@@ -28,7 +28,7 @@
               <span class="language-symbol" aria-hidden="true">EN</span>
               <div>
                 <h2 id="english-heading">English</h2>
-                <p>English speaker · press and hold to talk</p>
+                <p>English speaker · use your keyboard microphone</p>
               </div>
             </div>
             <div class="panel-actions">
@@ -43,11 +43,11 @@
             <p class="empty-state">English messages will appear here.</p>
           </div>
           <form class="composer" id="english-form">
-            <button class="mic-button" id="english-mic" type="button" aria-label="Press and hold to speak in English" aria-pressed="false">
+            <button class="mic-button" id="english-mic" type="button" aria-label="Open English keyboard for voice dictation" title="Open the English keyboard, then tap its microphone to dictate">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg>
             </button>
             <label class="sr-only" for="english-input">Type a message in English</label>
-            <input id="english-input" maxlength="500" autocomplete="off" placeholder="Type in English..." />
+            <input id="english-input" lang="en-US" maxlength="500" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Type in English..." />
             <button class="send-button" type="submit" aria-label="Translate English message">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14" /></svg>
             </button>
@@ -64,7 +64,7 @@
               <span class="language-symbol chinese-symbol" aria-hidden="true">中文</span>
               <div>
                 <h2 id="chinese-heading">中文 <span>Chinese</span></h2>
-                <p>Chinese speaker · 按住麦克风说话，松开发送</p>
+                <p>Chinese speaker · 使用键盘上的麦克风</p>
               </div>
             </div>
             <span class="panel-position">BOTTOM</span>
@@ -73,11 +73,11 @@
             <p class="empty-state">中文消息会显示在这里。</p>
           </div>
           <form class="composer" id="chinese-form">
-            <button class="mic-button" id="chinese-mic" type="button" aria-label="Press and hold to speak in Chinese" aria-pressed="false">
+            <button class="mic-button" id="chinese-mic" type="button" aria-label="Open Chinese keyboard for voice dictation" title="Open the Chinese keyboard, then tap its microphone to dictate">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" /></svg>
             </button>
             <label class="sr-only" for="chinese-input">输入中文消息</label>
-            <input id="chinese-input" maxlength="500" autocomplete="off" placeholder="输入中文..." />
+            <input id="chinese-input" lang="zh-CN" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="输入中文..." />
             <button class="send-button" type="submit" aria-label="Translate Chinese message">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14" /></svg>
             </button>

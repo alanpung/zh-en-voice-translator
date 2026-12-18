@@ -15,7 +15,6 @@ const statusMessage = document.querySelector("#status-message");
 const englishPanel = document.querySelector(".english-panel");
 const rotateEnglishButton = document.querySelector("#rotate-english");
 const pendingRequests = new Set();
-let activeRecognition;
 
 function setStatus(message = "") {
   statusMessage.textContent = message;
@@ -128,164 +127,16 @@ function speak(text, language) {
   }
 }
 
-function stopRecognition() {
-  const session = activeRecognition;
-  if (!session) return;
-
-  session.released = true;
-  if (session.ended) {
-    completeRecognition(session);
-    return;
-  }
-  try {
-    if (session.started) session.recognition.stop();
-  } catch {
-    // Recognition may not have started yet or may already have ended.
-  }
-}
-
-function completeRecognition(session) {
-  if (session.completed) return;
-  session.completed = true;
-  resetMicButton(session.button, session.language);
-  if (activeRecognition === session) activeRecognition = undefined;
-
-  if (session.text) {
-    appendTurn(session.language, session.text);
-  } else if (!statusMessage.textContent) {
-    setStatus("I didn't catch that. Press and hold the microphone to try again.");
-  }
-}
-
-function resetMicButton(button, language) {
-  button.classList.remove("is-listening");
-  button.setAttribute("aria-pressed", "false");
-  button.setAttribute("aria-label", `Press and hold to speak in ${LANGUAGES[language].name}`);
-}
-
-function startListening(language, button) {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    inputs[language].focus();
-    setStatus(`Speech recognition is not supported in this browser. Use the microphone on the ${LANGUAGES[language].name} keyboard to dictate.`);
-    return;
-  }
-  if (activeRecognition) {
-    stopRecognition();
-    return;
-  }
-
-  setStatus("");
-  if ("speechSynthesis" in window) {
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // Audio playback should not prevent microphone capture from starting.
-    }
-  }
-  const recognition = new SpeechRecognition();
-  const session = {
-    recognition,
-    language,
-    button,
-    started: false,
-    released: false,
-    ended: false,
-    completed: false,
-    text: "",
-  };
-  activeRecognition = session;
-  recognition.lang = LANGUAGES[language].speech;
-  recognition.continuous = true;
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
-  button.classList.add("is-listening");
-  button.setAttribute("aria-pressed", "true");
-  button.setAttribute("aria-label", `Release to translate ${LANGUAGES[language].name}`);
-
-  recognition.onstart = () => {
-    session.started = true;
-    if (session.released) {
-      try {
-        recognition.stop();
-      } catch {
-        // The recognition session may have ended before it started.
-      }
-      return;
-    }
-    setStatus(`Listening in ${LANGUAGES[language].name}…`);
-  };
-  recognition.onresult = (event) => {
-    session.text = Array.from(event.results)
-      .filter((result) => result.isFinal)
-      .map((result) => result[0]?.transcript?.trim())
-      .filter(Boolean)
-      .join(" ")
-      .slice(0, 500);
-  };
-  recognition.onerror = (event) => {
-    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-      setStatus("Microphone access was blocked. Allow microphone access in your browser settings.");
-    } else if (event.error === "no-speech") {
-      setStatus("I didn't hear anything. Tap the microphone to try again.");
-    } else if (event.error === "network") {
-      setStatus("Speech recognition needs an internet connection. Check your connection and try again.");
-    } else if (event.error === "audio-capture") {
-      setStatus("The microphone is unavailable. Check your browser's microphone permission and try again.");
-    } else if (event.error !== "aborted") {
-      setStatus(`Speech recognition error: ${event.error}. You can type your message instead.`);
-    }
-  };
-  recognition.onend = () => {
-    session.ended = true;
-    if (session.released) completeRecognition(session);
-  };
-
-  try {
-    recognition.start();
-  } catch {
-    if (activeRecognition === session) activeRecognition = undefined;
-    resetMicButton(button, language);
-    setStatus("Could not start the microphone. Please press and hold to try again.");
-  }
-}
-
-function bindPushToTalk(language) {
+function openKeyboardDictation(language) {
   const button = document.querySelector(`#${language}-mic`);
-  let pressedKey;
-
-  button.setAttribute("aria-pressed", "false");
-  button.setAttribute("aria-label", `Press and hold to speak in ${LANGUAGES[language].name}`);
-  button.title = `Press and hold to speak in ${LANGUAGES[language].name}`;
-  button.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
-    event.preventDefault();
-    try {
-      button.setPointerCapture?.(event.pointerId);
-    } catch {
-      // Some browsers do not allow capture for synthetic or canceled pointer events.
-    }
-    startListening(language, button);
+  const input = inputs[language];
+  input.lang = LANGUAGES[language].speech;
+  button.setAttribute("aria-label", `Open ${LANGUAGES[language].name} keyboard for voice dictation`);
+  button.title = `Open the ${LANGUAGES[language].name} keyboard, then tap its microphone to dictate`;
+  button.addEventListener("click", () => {
+    setStatus(`Keyboard opened for ${LANGUAGES[language].name}. Tap the microphone on your phone keyboard to dictate.`);
+    input.focus();
   });
-  button.addEventListener("pointerup", (event) => {
-    event.preventDefault();
-    stopRecognition();
-  });
-  button.addEventListener("pointercancel", stopRecognition);
-  button.addEventListener("lostpointercapture", stopRecognition);
-  button.addEventListener("keydown", (event) => {
-    if ((event.key !== " " && event.key !== "Enter") || event.repeat) return;
-    event.preventDefault();
-    pressedKey = event.key;
-    startListening(language, button);
-  });
-  button.addEventListener("keyup", (event) => {
-    if (event.key !== pressedKey) return;
-    event.preventDefault();
-    pressedKey = undefined;
-    stopRecognition();
-  });
-  button.addEventListener("click", (event) => event.preventDefault());
 }
 
 for (const language of Object.keys(LANGUAGES)) {
@@ -304,10 +155,11 @@ for (const language of Object.keys(LANGUAGES)) {
     inputs[language].value = "";
   });
 
-  bindPushToTalk(language);
+  openKeyboardDictation(language);
+  inputs[language].addEventListener("input", () => {
+    if (document.activeElement === inputs[language]) setStatus("");
+  });
 }
-
-window.addEventListener("blur", stopRecognition);
 
 rotateEnglishButton.addEventListener("click", () => {
   setEnglishPanelFlipped(!englishPanel.classList.contains("is-flipped"));
