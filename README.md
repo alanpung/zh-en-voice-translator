@@ -22,6 +22,11 @@ For voice dictation, tap the microphone key on the on-screen keyboard. The app
 cannot directly start your phone keyboard's microphone; availability depends on
 your device, keyboard language, and dictation settings.
 
+The provided logo is included as the page favicon, iPhone home-screen touch
+icon, and installed web app icon. After publishing an updated version, remove
+the old home-screen shortcut and add the site to the home screen again if iOS
+continues showing its cached icon.
+
 ## Services and privacy
 
 - Translation requests are sent to the MyMemory translation API.
