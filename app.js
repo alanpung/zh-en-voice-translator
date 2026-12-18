@@ -1,6 +1,6 @@
 const LANGUAGES = {
-  english: { name: "English", speech: "en-US", translation: "en-US" },
-  chinese: { name: "Chinese", speech: "zh-CN", translation: "zh-CN" },
+  english: { name: "English", translation: "en-US" },
+  chinese: { name: "Chinese", translation: "zh-CN" },
 };
 
 const conversations = {
@@ -127,18 +127,6 @@ function speak(text, language) {
   }
 }
 
-function openKeyboardDictation(language) {
-  const button = document.querySelector(`#${language}-mic`);
-  const input = inputs[language];
-  input.lang = LANGUAGES[language].speech;
-  button.setAttribute("aria-label", `Open ${LANGUAGES[language].name} keyboard for voice dictation`);
-  button.title = `Open the ${LANGUAGES[language].name} keyboard, then tap its microphone to dictate`;
-  button.addEventListener("click", () => {
-    setStatus(`Keyboard opened for ${LANGUAGES[language].name}. Tap the microphone on your phone keyboard to dictate.`);
-    input.focus();
-  });
-}
-
 for (const language of Object.keys(LANGUAGES)) {
   document.querySelector(`#${language}-form`).addEventListener("submit", (event) => {
     event.preventDefault();
@@ -155,7 +143,6 @@ for (const language of Object.keys(LANGUAGES)) {
     inputs[language].value = "";
   });
 
-  openKeyboardDictation(language);
   inputs[language].addEventListener("input", () => {
     if (document.activeElement === inputs[language]) setStatus("");
   });
