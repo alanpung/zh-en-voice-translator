@@ -12,12 +12,22 @@ const inputs = {
   chinese: document.querySelector("#chinese-input"),
 };
 const statusMessage = document.querySelector("#status-message");
+const englishPanel = document.querySelector(".english-panel");
+const rotateEnglishButton = document.querySelector("#rotate-english");
 const pendingRequests = new Set();
 let activeRecognition;
 let activeLanguage;
 
 function setStatus(message = "") {
   statusMessage.textContent = message;
+}
+
+function setEnglishPanelFlipped(isFlipped) {
+  englishPanel.classList.toggle("is-flipped", isFlipped);
+  rotateEnglishButton.setAttribute("aria-pressed", String(isFlipped));
+  const action = isFlipped ? "Turn English panel upright" : "Turn English panel upside down";
+  rotateEnglishButton.setAttribute("aria-label", action);
+  rotateEnglishButton.title = action;
 }
 
 function appendTurn(language, text) {
@@ -200,3 +210,7 @@ for (const language of Object.keys(LANGUAGES)) {
     startListening(language, event.currentTarget);
   });
 }
+
+rotateEnglishButton.addEventListener("click", () => {
+  setEnglishPanelFlipped(!englishPanel.classList.contains("is-flipped"));
+});

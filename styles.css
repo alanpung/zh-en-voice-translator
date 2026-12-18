@@ -13,6 +13,18 @@
   text-rendering: optimizeLegibility;
 }
 
+.english-panel .panel-language,
+.english-panel .messages,
+.english-panel .composer {
+  transition: transform 250ms ease;
+}
+
+.english-panel.is-flipped .panel-language,
+.english-panel.is-flipped .messages,
+.english-panel.is-flipped .composer {
+  transform: rotate(180deg);
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -180,7 +192,26 @@ h1 em { color: var(--green); font-weight: 500; }
 }
 
 .panel-heading p { margin: 3px 0 0; color: #909890; font-size: 10px; }
+.panel-actions { display: flex; align-items: center; gap: 12px; }
 .panel-position { color: #a4aaa3; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+
+.rotate-button {
+  min-height: 31px;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--green);
+  background: #fffefa;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.rotate-button:hover { background: #f0f3ed; }
+.rotate-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 
 .messages {
   height: clamp(180px, 26vh, 255px);

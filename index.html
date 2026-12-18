@@ -37,7 +37,13 @@
                 <p>English speaker · tap the mic to talk</p>
               </div>
             </div>
-            <span class="panel-position">TOP</span>
+            <div class="panel-actions">
+              <button class="rotate-button" id="rotate-english" type="button" aria-label="Turn English panel upside down" aria-pressed="false" title="Turn English panel upside down">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2.3 7.7M4 4v6h6" /><path d="M12 8v4l2.5 1.5" /></svg>
+                <span>Flip</span>
+              </button>
+              <span class="panel-position">TOP</span>
+            </div>
           </header>
           <div class="messages" id="english-messages" role="log" aria-label="English conversation" aria-live="polite" aria-relevant="additions text">
             <p class="empty-state">English messages will appear here.</p>
