@@ -132,18 +132,35 @@ function stopRecognition() {
   const session = activeRecognition;
   if (!session) return;
 
-  activeRecognition = undefined;
-  resetMicButton(session.button, session.language);
+  session.released = true;
+  if (session.ended) {
+    completeRecognition(session);
+    return;
+  }
   try {
-    session.recognition.stop();
+    if (session.started) session.recognition.stop();
   } catch {
-    // Recognition may already have ended.
+    // Recognition may not have started yet or may already have ended.
+  }
+}
+
+function completeRecognition(session) {
+  if (session.completed) return;
+  session.completed = true;
+  resetMicButton(session.button, session.language);
+  if (activeRecognition === session) activeRecognition = undefined;
+
+  if (session.text) {
+    appendTurn(session.language, session.text);
+  } else if (!statusMessage.textContent) {
+    setStatus("I didn't catch that. Press and hold the microphone to try again.");
   }
 }
 
 function resetMicButton(button, language) {
   button.classList.remove("is-listening");
-  button.setAttribute("aria-label", `Speak in ${LANGUAGES[language].name}`);
+  button.setAttribute("aria-pressed", "false");
+  button.setAttribute("aria-label", `Press and hold to speak in ${LANGUAGES[language].name}`);
 }
 
 function startListening(language, button) {
@@ -167,38 +184,44 @@ function startListening(language, button) {
     }
   }
   const recognition = new SpeechRecognition();
-  const session = { recognition, language, button, hasResult: false };
+  const session = {
+    recognition,
+    language,
+    button,
+    started: false,
+    released: false,
+    ended: false,
+    completed: false,
+    text: "",
+  };
   activeRecognition = session;
   recognition.lang = LANGUAGES[language].speech;
-  recognition.continuous = false;
-  recognition.interimResults = false;
+  recognition.continuous = true;
+  recognition.interimResults = true;
   recognition.maxAlternatives = 1;
   button.classList.add("is-listening");
-  button.setAttribute("aria-label", `Stop listening in ${LANGUAGES[language].name}`);
+  button.setAttribute("aria-pressed", "true");
+  button.setAttribute("aria-label", `Release to translate ${LANGUAGES[language].name}`);
 
   recognition.onstart = () => {
-    if (activeRecognition !== session) return;
+    session.started = true;
+    if (session.released) {
+      try {
+        recognition.stop();
+      } catch {
+        // The recognition session may have ended before it started.
+      }
+      return;
+    }
     setStatus(`Listening in ${LANGUAGES[language].name}…`);
   };
   recognition.onresult = (event) => {
-    if (activeRecognition !== session || session.hasResult) return;
-    const result = event.results[event.results.length - 1];
-    if (result.isFinal === false) return;
-    const text = result[0]?.transcript?.trim().slice(0, 500);
-    if (!text) {
-      setStatus("I didn't catch that. Tap the microphone to try again.");
-      return;
-    }
-
-    session.hasResult = true;
-    inputs[language].value = text;
-    appendTurn(language, text);
-    inputs[language].value = "";
-    try {
-      recognition.stop();
-    } catch {
-      // Some browser engines stop recognition immediately after a final result.
-    }
+    session.text = Array.from(event.results)
+      .filter((result) => result.isFinal)
+      .map((result) => result[0]?.transcript?.trim())
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, 500);
   };
   recognition.onerror = (event) => {
     if (event.error === "not-allowed" || event.error === "service-not-allowed") {
@@ -214,13 +237,8 @@ function startListening(language, button) {
     }
   };
   recognition.onend = () => {
-    resetMicButton(button, language);
-    if (activeRecognition === session) {
-      activeRecognition = undefined;
-      if (!session.hasResult && !statusMessage.textContent) {
-        setStatus("Listening stopped. Tap the microphone to try again.");
-      }
-    }
+    session.ended = true;
+    if (session.released) completeRecognition(session);
   };
 
   try {
@@ -228,8 +246,46 @@ function startListening(language, button) {
   } catch {
     if (activeRecognition === session) activeRecognition = undefined;
     resetMicButton(button, language);
-    setStatus("Could not start the microphone. Please try again.");
+    setStatus("Could not start the microphone. Please press and hold to try again.");
   }
+}
+
+function bindPushToTalk(language) {
+  const button = document.querySelector(`#${language}-mic`);
+  let pressedKey;
+
+  button.setAttribute("aria-pressed", "false");
+  button.setAttribute("aria-label", `Press and hold to speak in ${LANGUAGES[language].name}`);
+  button.title = `Press and hold to speak in ${LANGUAGES[language].name}`;
+  button.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    event.preventDefault();
+    try {
+      button.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Some browsers do not allow capture for synthetic or canceled pointer events.
+    }
+    startListening(language, button);
+  });
+  button.addEventListener("pointerup", (event) => {
+    event.preventDefault();
+    stopRecognition();
+  });
+  button.addEventListener("pointercancel", stopRecognition);
+  button.addEventListener("lostpointercapture", stopRecognition);
+  button.addEventListener("keydown", (event) => {
+    if ((event.key !== " " && event.key !== "Enter") || event.repeat) return;
+    event.preventDefault();
+    pressedKey = event.key;
+    startListening(language, button);
+  });
+  button.addEventListener("keyup", (event) => {
+    if (event.key !== pressedKey) return;
+    event.preventDefault();
+    pressedKey = undefined;
+    stopRecognition();
+  });
+  button.addEventListener("click", (event) => event.preventDefault());
 }
 
 for (const language of Object.keys(LANGUAGES)) {
@@ -248,10 +304,10 @@ for (const language of Object.keys(LANGUAGES)) {
     inputs[language].value = "";
   });
 
-  document.querySelector(`#${language}-mic`).addEventListener("click", (event) => {
-    startListening(language, event.currentTarget);
-  });
+  bindPushToTalk(language);
 }
+
+window.addEventListener("blur", stopRecognition);
 
 rotateEnglishButton.addEventListener("click", () => {
   setEnglishPanelFlipped(!englishPanel.classList.contains("is-flipped"));

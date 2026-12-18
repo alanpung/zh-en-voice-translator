@@ -4,7 +4,8 @@ A lightweight browser app for two-way Chinese-English conversations. English
 messages appear in the upper chat and Chinese messages in the lower chat. Speak
 or type in either panel; each turn is translated into the other panel and read
 aloud in the listener's language. Both panels keep the same conversation order
-while the page is open.
+while the page is open. Press and hold a microphone button to speak; release it
+to translate and play the result.
 
 ## Run it
 
@@ -24,7 +25,8 @@ depends on the browser; typing remains available if it is not supported.
 
 - Translation requests are sent to the MyMemory translation API.
 - Speech recognition is provided by the browser and may use that browser's
-  speech service. The app only starts recognition after you tap **Speak**.
+  speech service. The app only starts recognition while you press and hold a
+  microphone button.
 - Spoken output uses the browser's built-in speech synthesis.
 
 The app does not save conversation history after the page is closed. Avoid

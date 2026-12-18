@@ -278,7 +278,7 @@ a:focus-visible {
   cursor: pointer;
 }
 
-.mic-button { color: var(--green); background: #eaf0ea; }
+.mic-button { color: var(--green); background: #eaf0ea; touch-action: none; user-select: none; -webkit-user-select: none; }
 .mic-button:hover { background: #dfe9df; }
 .mic-button.is-listening { color: #b64d3e; background: #fcece8; animation: pulse 1.2s ease-in-out infinite; }
 
