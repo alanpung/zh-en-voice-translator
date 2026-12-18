@@ -16,7 +16,6 @@ const englishPanel = document.querySelector(".english-panel");
 const rotateEnglishButton = document.querySelector("#rotate-english");
 const pendingRequests = new Set();
 let activeRecognition;
-let activeLanguage;
 
 function setStatus(message = "") {
   statusMessage.textContent = message;
@@ -130,11 +129,21 @@ function speak(text, language) {
 }
 
 function stopRecognition() {
-  if (activeRecognition) {
-    activeRecognition.stop();
-    activeRecognition = undefined;
+  const session = activeRecognition;
+  if (!session) return;
+
+  activeRecognition = undefined;
+  resetMicButton(session.button, session.language);
+  try {
+    session.recognition.stop();
+  } catch {
+    // Recognition may already have ended.
   }
-  activeLanguage = undefined;
+}
+
+function resetMicButton(button, language) {
+  button.classList.remove("is-listening");
+  button.setAttribute("aria-label", `Speak in ${LANGUAGES[language].name}`);
 }
 
 function startListening(language, button) {
@@ -144,49 +153,81 @@ function startListening(language, button) {
     setStatus(`Speech recognition is not supported in this browser. Use the microphone on the ${LANGUAGES[language].name} keyboard to dictate.`);
     return;
   }
-  if (activeRecognition && activeLanguage === language) return stopRecognition();
-  if (activeRecognition) stopRecognition();
+  if (activeRecognition) {
+    stopRecognition();
+    return;
+  }
 
   setStatus("");
+  if ("speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Audio playback should not prevent microphone capture from starting.
+    }
+  }
   const recognition = new SpeechRecognition();
-  activeRecognition = recognition;
-  activeLanguage = language;
+  const session = { recognition, language, button, hasResult: false };
+  activeRecognition = session;
   recognition.lang = LANGUAGES[language].speech;
+  recognition.continuous = false;
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
   button.classList.add("is-listening");
   button.setAttribute("aria-label", `Stop listening in ${LANGUAGES[language].name}`);
 
+  recognition.onstart = () => {
+    if (activeRecognition !== session) return;
+    setStatus(`Listening in ${LANGUAGES[language].name}…`);
+  };
   recognition.onresult = (event) => {
-    const text = event.results[0][0].transcript.trim().slice(0, 500);
-    if (!text) return;
+    if (activeRecognition !== session || session.hasResult) return;
+    const result = event.results[event.results.length - 1];
+    if (result.isFinal === false) return;
+    const text = result[0]?.transcript?.trim().slice(0, 500);
+    if (!text) {
+      setStatus("I didn't catch that. Tap the microphone to try again.");
+      return;
+    }
+
+    session.hasResult = true;
     inputs[language].value = text;
     appendTurn(language, text);
     inputs[language].value = "";
+    try {
+      recognition.stop();
+    } catch {
+      // Some browser engines stop recognition immediately after a final result.
+    }
   };
   recognition.onerror = (event) => {
     if (event.error === "not-allowed" || event.error === "service-not-allowed") {
       setStatus("Microphone access was blocked. Allow microphone access in your browser settings.");
-    } else if (event.error !== "no-speech" && event.error !== "aborted") {
+    } else if (event.error === "no-speech") {
+      setStatus("I didn't hear anything. Tap the microphone to try again.");
+    } else if (event.error === "network") {
+      setStatus("Speech recognition needs an internet connection. Check your connection and try again.");
+    } else if (event.error === "audio-capture") {
+      setStatus("The microphone is unavailable. Check your browser's microphone permission and try again.");
+    } else if (event.error !== "aborted") {
       setStatus(`Speech recognition error: ${event.error}. You can type your message instead.`);
     }
   };
   recognition.onend = () => {
-    button.classList.remove("is-listening");
-    button.setAttribute("aria-label", `Speak in ${LANGUAGES[language].name}`);
-    if (activeRecognition === recognition) {
+    resetMicButton(button, language);
+    if (activeRecognition === session) {
       activeRecognition = undefined;
-      activeLanguage = undefined;
+      if (!session.hasResult && !statusMessage.textContent) {
+        setStatus("Listening stopped. Tap the microphone to try again.");
+      }
     }
   };
 
   try {
     recognition.start();
   } catch {
-    activeRecognition = undefined;
-    activeLanguage = undefined;
-    button.classList.remove("is-listening");
-    button.setAttribute("aria-label", `Speak in ${LANGUAGES[language].name}`);
+    if (activeRecognition === session) activeRecognition = undefined;
+    resetMicButton(button, language);
     setStatus("Could not start the microphone. Please try again.");
   }
 }
